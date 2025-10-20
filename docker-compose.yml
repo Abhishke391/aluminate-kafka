@@ -1,8 +1,8 @@
-
 services:
-  redpanda:
+  # CHANGE 1: Rename the service to 'kafka'
+  kafka:
     image: redpandadata/redpanda:latest
-    container_name: redpanda
+    container_name: redpanda # You can keep the container name if you want
     command:
       - redpanda
       - start
@@ -13,12 +13,20 @@ services:
       - --node-id=0
       - --check=false
       - --kafka-addr=PLAINTEXT://0.0.0.0:9092
-      - --advertise-kafka-addr=PLAINTEXT://localhost:9092
+      # CHANGE 2: Update the advertised address to match the new service name 'kafka'
+      - --advertise-kafka-addr=PLAINTEXT://kafka:9092
     ports:
-      - "9092:9092"   # Kafka client port
-      - "9644:9644"   # Admin API
+      - "9092:9092"
+      - "9644:9644"
     volumes:
       - redpanda_data:/var/lib/redpanda
+    networks:
+      - aluminate-network
+
+networks:
+  aluminate-network:
+    external: true
+    name: aluminate-global-network
 
 volumes:
   redpanda_data:
